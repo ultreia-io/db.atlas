@@ -13,3 +13,5 @@ coverage.xml
 lib/
 build/
 /pkgdown/assets/
+/.github/*.md
+
