@@ -1,21 +1,26 @@
 #' Create dependency graph data
 #'
-#' Without a root, the graph includes all tables selected by the configuration
-#' and the foreign keys between them. With a root, the graph follows dependencies
+#' Without a root, the graph includes all tables in the selected schemas and the
+#' foreign keys between them. With a root, the graph follows dependencies
 #' and reverse usages from that table. Configured leaf tables are included when
 #' reached and traversal stops at them.
 #'
 #' @param model A [dbschema_model-class] object.
 #' @param config An [atlas_report_config-class] object.
+#' @param schemas Character vector of schema names. Use `NULL` to include all
+#'   schemas in the model.
 #' @return A list with `nodes` and `edges` data tables. Node IDs are fully qualified
 #'   table names. Edges carry the source and target IDs, ordered key columns, and
 #'   direction-specific colors and line styles.
 #' @export
-dependency_graph_data <- function(model, config = atlas_report_config()) {
+dependency_graph_data <- function(model, config = atlas_report_config(), schemas = NULL) {
   model <- validate_model(model)
   config <- validate_config(config)
   tables <- model$tables
-  if (!is.null(config$schemas)) tables <- tables[schema %in% config$schemas]
+  if (!is.null(schemas)) {
+    selected_schemas <- validate_schemas(schemas)
+    tables <- tables[schema %in% selected_schemas]
+  }
   dependencies <- model$dependencies[
     table_id %in% tables$table_id & target_table_id %in% tables$table_id
   ]
@@ -78,12 +83,13 @@ dependency_graph_data <- function(model, config = atlas_report_config()) {
 #' [render_schema_report()] can save the widget as a separate HTML file.
 #'
 #' @param model A [dbschema_model-class] object from [build_schema_model()].
-#' @param config An [atlas_report_config-class] object defining the selected
-#'   schemas, graph root, and presentation settings.
+#' @param config An [atlas_report_config-class] object defining the graph root
+#'   and presentation settings.
+#' @inheritParams dependency_graph_data
 #' @return A `visNetwork` htmlwidget with its details panel and embedded presentation assets.
 #' @export
-dependency_graph <- function(model, config = atlas_report_config()) {
-  data <- dependency_graph_data(model, config)
+dependency_graph <- function(model, config = atlas_report_config(), schemas = NULL) {
+  data <- dependency_graph_data(model, config, schemas = schemas)
   graph <- visNetwork::visNetwork(data$nodes, data$edges, width = "100%", height = "85vh")
   graph <- visNetwork::visNodes(graph, shape = "dot", size = 20, borderWidth = 1,
                                borderWidthSelected = 5,
@@ -145,6 +151,7 @@ graph_table_details <- function(model, config, ids) {
   link <- function(schema_name, table_name, id) {
     value <- config$link_url(schema_name, table_name, id)
     if (grepl("href=['\"]#", value)) {
+      if (!id %in% ids) return(escape_html(id))
       sprintf('<a href="#%s">%s</a>', escape_html(id), escape_html(id))
     } else sub("<a ", "<a target=\"_iotc_code_lists\" ", value, fixed = TRUE)
   }
