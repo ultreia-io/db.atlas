@@ -9,7 +9,7 @@ vignette: >
 
 Download the example metadata, PostgreSQL queries and report templates supplied with `db.atlas`.
 
-Use [Getting started](atlas.html) to load the snapshot and [Schema reports](reports.html) to render it.
+Use [Guide 02 - Generate database documentation](guide-02-generate-database-documentation.html) to build a report from the survey snapshot.
 
 ## Downloads
 

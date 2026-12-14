@@ -1,6 +1,6 @@
 # db.atlas
 
-[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/db.atlas/Build.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/db.atlas/actions/workflows/Build.yaml?query=branch%3Adevelop)
+[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/db.atlas/R-CMD-check-linux-release.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/db.atlas/actions/workflows/R-CMD-check-linux-release.yaml?query=branch%3Adevelop)
 [![Website](https://img.shields.io/badge/website-documentation-blue?logo=readthedocs&logoColor=white)](https://ultreia-io.github.io/db.atlas/index.html)
 [![License](https://img.shields.io/badge/license-LGPL--2.1-blue?logo=gnu&logoColor=white)](https://github.com/ultreia-io/db.atlas/blob/main/LICENSE)
 
@@ -38,10 +38,6 @@ The snapshot carries the schema, table and column descriptions, primary keys and
 - Render HTML reports with configurable schema groups, colors, links and templates.
 - Parse multilingual descriptions and generate SQL to apply stored descriptions to PostgreSQL.
 
-## Related packages
-
-- [db.tools](https://github.com/ultreia-io/db.tools) provides connection handling and SQL execution.
-
 ## Installation
 
 Once available on CRAN, install the latest version:
@@ -69,19 +65,30 @@ For the development version:
 pak::pak("ultreia-io/db.atlas@develop")
 ```
 
-## Getting started
+[terminology]: https://ultreia-io.github.io/db.atlas/terminology.html
 
-Follow [Getting started][getting-started] for the runnable example using a bundled metadata snapshot.
+## Documentation
 
-[terminology]: https://ultreia-io.github.io/db.atlas/articles/terminology.html
-[getting-started]: https://ultreia-io.github.io/db.atlas/articles/atlas.html
+### Docs
 
-## Guides
+- [Terminology](https://ultreia-io.github.io/db.atlas/terminology.html) — schemas, keys and dependency models.
+- [Package resources](https://ultreia-io.github.io/db.atlas/articles/resources.html) — download example metadata, PostgreSQL queries and templates.
 
-- [Schema reports](https://ultreia-io.github.io/db.atlas/articles/reports.html)
-- [Package resources](https://ultreia-io.github.io/db.atlas/articles/resources.html)
-- [API reference](https://ultreia-io.github.io/db.atlas/reference/index.html)
-- [Contributing][contributing] and [maintenance][maintenance]
+### Guides
 
-[contributing]: https://ultreia-io.github.io/db.atlas/CONTRIBUTING.html
-[maintenance]: https://ultreia-io.github.io/db.atlas/DEVELOPMENT.html
+- [Guide 01 - Document a database](https://ultreia-io.github.io/db.atlas/articles/guide-01-document-a-database.html) — export metadata to CSV, edit the descriptions and apply the comments.
+- [Guide 02 - Generate database documentation](https://ultreia-io.github.io/db.atlas/articles/guide-02-generate-database-documentation.html) — turn the CSV files into a browsable report and dependency graphs.
+
+### R API
+
+- [R API reference](https://ultreia-io.github.io/db.atlas/reference/index.html) — metadata extraction, models, reports and graphs.
+
+### For developers
+
+- [Contributing](https://ultreia-io.github.io/db.atlas/CONTRIBUTING.html) — prepare and submit a change.
+- [Maintainer guide](https://ultreia-io.github.io/db.atlas/DEVELOPMENT.html) — run local checks and prepare a release.
+- [CI workflows](https://ultreia-io.github.io/db.atlas/CI.html) — follow the platform checks, site deployment and release workflows.
+
+## Related packages
+
+- [db.tools](https://github.com/ultreia-io/db.tools) provides connection handling and SQL execution.
