@@ -4,13 +4,16 @@
 \alias{dependency_graph}
 \title{Create an interactive dependency graph}
 \usage{
-dependency_graph(model, config = atlas_report_config())
+dependency_graph(model, config = atlas_report_config(), schemas = NULL)
 }
 \arguments{
 \item{model}{A \link[=dbschema_model-class]{dbschema_model} object from \code{\link[=build_schema_model]{build_schema_model()}}.}
 
-\item{config}{An \link[=atlas_report_config-class]{atlas_report_config} object defining the selected
-schemas, graph root, and presentation settings.}
+\item{config}{An \link[=atlas_report_config-class]{atlas_report_config} object defining the graph root
+and presentation settings.}
+
+\item{schemas}{Character vector of schema names. Use \code{NULL} to include all
+schemas in the model.}
 }
 \value{
 A \code{visNetwork} htmlwidget with its details panel and embedded presentation assets.

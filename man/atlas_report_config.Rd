@@ -10,7 +10,6 @@ atlas_report_config(
   author = NULL,
   logo = NULL,
   analytics_html = NULL,
-  schemas = NULL,
   schema_groups = list(),
   schema_colors = character(),
   filename_prefix = "database_schema",
@@ -41,8 +40,6 @@ atlas_report_config(
 
 \item{analytics_html}{An optional HTML fragment or the path to a file containing it.}
 
-\item{schemas}{Character vector of schema names. Use \code{NULL} to include all schemas.}
-
 \item{schema_groups}{Named list mapping graph group labels to vectors of schema names.}
 
 \item{schema_colors}{Named character vector of graph colors keyed by schema.}
@@ -68,7 +65,8 @@ timestamp. Use \code{""} to omit the timestamp and filename suffix.}
 \item{template_overrides}{Named list containing custom \code{report}, \code{style},
 \code{report_script}, \code{graph_style}, or \code{graph_script} paths.}
 
-\item{schema_graph_links}{Named character vector mapping schema names to graph URLs.}
+\item{schema_graph_links}{Named character vector mapping schema names to graph URLs.
+Each link gets a subsection and a table-of-contents entry.}
 
 \item{graph_entry_point}{Optional \code{schema.table} or \code{schema.table.column} identifier
 selecting a root table for graph traversal.}
@@ -80,6 +78,7 @@ when reached during graph traversal.}
 An \link[=atlas_report_config-class]{atlas_report_config} object.
 }
 \description{
-Use the settings to select schemas, choose sections, and customize the HTML
-produced by \code{\link[=render_schema_report]{render_schema_report()}} and \code{\link[=dependency_graph]{dependency_graph()}}.
+Choose report sections and customize the HTML produced by
+\code{\link[=render_schema_report]{render_schema_report()}} and \code{\link[=dependency_graph]{dependency_graph()}}. Reports include every
+schema in the supplied model.
 }
