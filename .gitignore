@@ -14,4 +14,5 @@ lib/
 build/
 /pkgdown/assets/
 /.github/*.md
+!/.github/CI.md
 
