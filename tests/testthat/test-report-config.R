@@ -1,6 +1,6 @@
 test_that("report configuration is neutral and customizable", {
   config <- atlas_report_config(
-    title = "Inventory", schemas = c("public", "audit"),
+    title = "Inventory",
     schema_groups = list(core = "public"),
     schema_colors = c(public = "red"), filename_prefix = "inventory",
     domain_labels = c(public = "Core")

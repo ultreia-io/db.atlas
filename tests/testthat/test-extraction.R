@@ -31,3 +31,38 @@ test_that("public extraction explicitly delegates to db.tools", {
   expect_match(sql_code, "db.tools::read_sql_file", fixed = TRUE)
   expect_error(extract_schema_metadata(character(), identity), "non-empty")
 })
+
+test_that("extraction keeps composite key columns in PostgreSQL catalogue order", {
+  catalogue <- list(
+    data.frame(schema_name = "public", description = "Public"),
+    data.frame(schema_name = "public", table_name = c("child", "parent"), description = NA_character_),
+    data.frame(schema_name = "public", table_name = rep(c("child", "parent"), each = 2L),
+      column_name = c("tenant", "account", "tenant_id", "account_id"), type = "integer",
+      mandatory = "YES", description = NA_character_),
+    data.frame(foreign_key = "child_parent_fk", schema_name = "public", table_name = "child",
+      column_name = c("account", "tenant"), target_schema = "public", target_table = "parent",
+      target_column = c("account_id", "tenant_id"), column_order = c(2L, 1L)),
+    data.frame(schema_name = "public", table_name = "parent",
+      column_name = c("account_id", "tenant_id"), position = c(2L, 1L))
+  )
+  calls <- 0L
+  connection <- NULL
+  provider <- function() {
+    connection <<- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+    connection
+  }
+  testthat::local_mocked_bindings(db_query = function(connection, sql, params) {
+    expect_true(DBI::dbIsValid(connection))
+    expect_true(nzchar(sql))
+    expect_identical(params, list("public"))
+    calls <<- calls + 1L
+    catalogue[[calls]]
+  }, .package = "db.tools")
+
+  metadata <- extract_schema_metadata(c("public", "public"), provider)
+  expect_identical(calls, 5L)
+  expect_false(DBI::dbIsValid(connection))
+  expect_identical(metadata$tables_primary_keys$primary_key_columns, list(c("tenant_id", "account_id")))
+  expect_identical(metadata$tables_foreign_keys$columns, list(c("tenant", "account")))
+  expect_identical(metadata$tables_foreign_keys$target_columns, list(c("tenant_id", "account_id")))
+})

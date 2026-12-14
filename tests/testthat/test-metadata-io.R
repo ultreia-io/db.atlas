@@ -14,3 +14,20 @@ test_that("metadata validation reports missing inputs", {
   expect_error(read_metadata(withr::local_tempdir()), "Metadata file not found")
   expect_error(write_metadata(fixture_metadata(), ""), "single non-empty")
 })
+
+test_that("metadata retains a dependency table and accepts a snapshot directory as model input", {
+  path <- withr::local_tempdir()
+  metadata <- fixture_metadata()
+  metadata$dependencies <- model_dependencies(build_schema_model(metadata))[, .(table_id, target_table_id)]
+
+  write_metadata(metadata, path)
+  expect_equal(read_metadata(path)$dependencies, metadata$dependencies)
+  expect_equal(model_dependencies(build_schema_model(path)), model_dependencies(build_schema_model(metadata)))
+})
+
+test_that("metadata errors identify the missing component columns", {
+  metadata <- fixture_metadata()
+  metadata$tables_columns$description <- NULL
+  expect_error(build_schema_model(metadata), "tables_columns.*missing column.*description")
+  expect_error(build_schema_model(42), "must be a named list")
+})
