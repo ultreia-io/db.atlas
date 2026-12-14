@@ -9,7 +9,7 @@ build_report_body(model, config, timestamp)
 \arguments{
 \item{model}{Validated schema model.}
 
-\item{config}{Report configuration selecting schemas and sections.}
+\item{config}{Report configuration selecting sections.}
 
 \item{timestamp}{Report timestamp supplied by the caller. The outer template
 formats it in the report header.}

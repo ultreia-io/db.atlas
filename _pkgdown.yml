@@ -17,30 +17,34 @@ reference:
     contents: [db.atlas-package]
 articles:
   - title: Guides
-    navbar: Guides
-    contents: [terminology, atlas, reports, resources]
+    contents: [guide-01-document-a-database, guide-02-generate-database-documentation]
+  - title: Docs
+    contents: [resources]
 navbar:
   structure:
-    left: [intro, reference, articles, news, coverage, community]
+    left: [docs, guides, reference, news, coverage, community]
     right: [search, github, lightswitch]
   components:
-    articles:
-      text: Articles
+    docs:
+      text: Docs
       menu:
         - text: Terminology
-          href: articles/terminology.html
-        - text: Getting started
-          href: articles/atlas.html
-        - text: Schema reports
-          href: articles/reports.html
+          href: terminology.html
         - text: Package resources
           href: articles/resources.html
+    guides:
+      text: Guides
+      menu:
+        - text: Guide 01 - Document a database
+          href: articles/guide-01-document-a-database.html
+        - text: Guide 02 - Generate database documentation
+          href: articles/guide-02-generate-database-documentation.html
+    reference:
+      text: R API
+      href: reference/index.html
     coverage:
       text: Coverage
       href: https://app.codecov.io/gh/ultreia-io/db.atlas
-    intro:
-      text: Getting started
-      href: articles/atlas.html
     community:
       text: Community
       menu:
@@ -48,6 +52,8 @@ navbar:
           href: CONTRIBUTING.html
         - text: Maintainer guide
           href: DEVELOPMENT.html
+        - text: CI workflows
+          href: CI.html
         - text: Security policy
           href: SECURITY.html
         - text: Code of conduct
@@ -56,6 +62,10 @@ home:
   sidebar: false
 news:
   cran_dates: false
+
+redirects:
+  - [articles/atlas.html, articles/guide-01-document-a-database.html]
+  - [articles/reports.html, articles/guide-02-generate-database-documentation.html]
 
 footer:
   structure:

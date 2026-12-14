@@ -5,7 +5,7 @@
 \title{Atlas report configuration}
 \description{
 An S3 list returned by \code{\link[=atlas_report_config]{atlas_report_config()}}. It contains the report title,
-selected schemas and sections, output settings and optional branding or templates.
+selected sections, output settings and optional branding or templates.
 }
 \details{
 Pass a configuration to \code{\link[=render_schema_report]{render_schema_report()}} or \code{\link[=dependency_graph]{dependency_graph()}}.

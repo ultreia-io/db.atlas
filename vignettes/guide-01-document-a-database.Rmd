@@ -1,0 +1,117 @@
+---
+title: "Guide 01 - Document a database"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guide 01 - Document a database}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+> In this guide, we’ll export the descriptions of a PostgreSQL database to CSV, edit them, and apply the comments to the database.
+
+In calls to `db.atlas` functions, the examples name each argument so you can see what it controls. In your own code, you can usually omit these names when you pass the arguments in the order shown.
+
+## 0. Prerequisites
+
+Before starting this guide, make sure:
+
+- You have installed `db.atlas` (see [Installation](https://ultreia-io.github.io/db.atlas/#installation)) and `RPostgres`.
+- You have access to a PostgreSQL database and an account that can change the descriptions you want to edit.
+- Your R working directory contains `configuration.yaml` with the PostgreSQL connection settings. [Configure a connection provider](https://ultreia-io.github.io/db.tools/articles/guide-01-configure-connection-provider.html)
+
+## 1. Extract the database metadata
+
+> Choose the schemas you want to document and save their metadata in CSV files.
+
+Load the package and create a connection provider for your PostgreSQL database.
+
+```{r create-provider, eval=FALSE}
+library(db.atlas)
+
+postgresql_driver <- RPostgres::Postgres()
+connection_provider <- function() {
+  db.tools::db_connect_from_yaml(
+    drv = postgresql_driver,
+    config_file = "configuration.yaml",
+    prompt = TRUE
+  )
+}
+```
+
+Extract the metadata. Replace `survey` and `catalogue` with the schema names in your database.
+
+```{r extract-metadata, eval=FALSE}
+schema_metadata <- extract_schema_metadata(
+  schemas = c("survey", "catalogue"),
+  connection_provider = connection_provider
+)
+```
+
+Save the result in a new directory.
+
+```{r save-metadata, eval=FALSE}
+metadata_directory <- "metadata-snapshot"
+write_metadata(
+  metadata = schema_metadata,
+  path = metadata_directory
+)
+```
+
+## 2. Edit the descriptions in the CSV files
+
+> Fill in the descriptions of your schemas, tables and columns.
+
+In `metadata-snapshot/`, edit the `description` column in the files you want to update.
+
+| File | Describes |
+| --- | --- |
+| `schemas_description.csv` | Schemas |
+| `tables_description.csv` | Tables |
+| `tables_columns.csv` | Columns |
+
+For example, in `tables_description.csv`, find the row with schema `survey` and table `observations` and set its description to `Station measurements recorded by observers.`
+
+Keep the other columns and both key files in the snapshot. Guide 02 uses them to show keys and relationships.
+
+## 3. Preview the SQL comments
+
+> Check which descriptions will be written to the database.
+
+Read the edited CSV files.
+
+```{r read-edited-metadata, eval=FALSE}
+edited_metadata <- read_metadata(
+  path = metadata_directory
+)
+```
+
+Generate the SQL and review the statements.
+
+```{r preview-comments, eval=FALSE}
+comment_sql <- apply_metadata_comments(
+  metadata = edited_metadata,
+  connection_provider = connection_provider,
+  apply = FALSE
+)
+cat(comment_sql, sep = "\n")
+```
+
+The preview includes a `COMMENT ON` statement for each nonempty description, including descriptions already present in the database.
+
+## 4. Apply the reviewed comments
+
+> Update the database with the descriptions you checked.
+
+```{r apply-comments, eval=FALSE}
+applied_comments <- apply_metadata_comments(
+  metadata = edited_metadata,
+  connection_provider = connection_provider,
+  apply = TRUE
+)
+```
+
+The statements run in one transaction. Keep `metadata-snapshot/` to generate the documentation.
+
+## What’s next?
+
+Use the edited CSV files in [Guide 02 - Generate database documentation](guide-02-generate-database-documentation.html).

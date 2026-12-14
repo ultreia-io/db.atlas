@@ -1,3 +1,13 @@
+# db.atlas 0.4.0
+
+* [dependencies] Require `db.tools` 0.2.0.
+* [feature] Include every schema in the supplied model in the tabular report.
+* [feature] Move `schemas` from `atlas_report_config()` to `dependency_graph()` and `dependency_graph_data()` to select the schemas shown in each graph.
+* [feature] Add linked schema graphs to the report table of contents.
+* [fix] Keep references to tables outside a filtered graph visible without linking to absent nodes.
+* [docs] Add guides for documenting a database through CSV files and generating HTML reports and dependency graphs.
+* [build] Reuse the checked source package across platform checks, site deployment, and releases.
+
 # db.atlas 0.3.0
 
 * Rename the package and repository from dbschemaatlas to db.atlas.

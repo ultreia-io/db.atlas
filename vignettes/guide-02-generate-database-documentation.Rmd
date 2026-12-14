@@ -1,0 +1,105 @@
+---
+title: "Guide 02 - Generate database documentation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guide 02 - Generate database documentation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+> In this guide, we’ll turn a directory of metadata CSV files into an HTML report and dependency graphs.
+
+In calls to `db.atlas` functions, the examples name each argument so you can see what it controls. In your own code, you can usually omit these names when you pass the arguments in the order shown.
+
+## 0. Prerequisites
+
+Before starting this guide, make sure:
+
+- You have installed `db.atlas` (see [Installation](https://ultreia-io.github.io/db.atlas/#installation)).
+- You have `rmarkdown` and Pandoc available to render the report.
+- You have the metadata CSV files from [Guide 01 - Document a database](guide-01-document-a-database.html) or the bundled survey snapshot.
+
+## 1. Load the metadata model
+
+> Use the saved descriptions, keys and relationships.
+
+Load the package and set the path to the CSV files from Guide 01.
+
+```{r metadata-directory, eval=FALSE}
+library(db.atlas)
+metadata_directory <- "metadata-snapshot"
+```
+
+For a standalone exercise, set the path to the survey snapshot installed with the package. [Package resources](resources.html)
+
+```{r survey-snapshot, eval=FALSE}
+metadata_directory <- system.file(
+  "examples", "survey", "metadata",
+  package = "db.atlas", mustWork = TRUE
+)
+```
+
+Read the CSV files and build the model.
+
+```{r load-model, eval=FALSE}
+schema_metadata <- read_metadata(
+  path = metadata_directory
+)
+schema_model <- build_schema_model(
+  metadata = schema_metadata
+)
+```
+
+## 2. Generate the HTML report
+
+> Create a browsable report of the database structure.
+
+Choose a title and a directory for the output. Use an empty timestamp format to get a stable filename.
+
+```{r report-configuration, eval=FALSE}
+report_directory <- "database-documentation"
+report_configuration <- atlas_report_config(
+  title = "Survey database",
+  filename_prefix = "survey-database",
+  output_directory = report_directory,
+  timestamp_format = ""
+)
+```
+
+Render the report.
+
+```{r render-report, eval=FALSE}
+report_path <- render_schema_report(
+  model = schema_model,
+  config = report_configuration
+)
+report_path
+```
+
+Open `database-documentation/survey-database.html` in your browser. The report covers every schema in the model and shows descriptions, columns, dependencies and reverse usages. The same command writes the overall graph to `survey-database_dependencies.html`.
+
+## 3. Generate a graph for selected schemas
+
+> Focus the graph on one part of the model.
+
+For the survey example, select the `survey` schema. To include several schemas, pass their names together in `schemas`.
+
+```{r select-graph-schemas, eval=FALSE}
+survey_graph <- dependency_graph(
+  model = schema_model,
+  config = report_configuration,
+  schemas = "survey"
+)
+```
+
+Save the focused graph alongside the main report.
+
+```{r save-graph, eval=FALSE}
+htmlwidgets::saveWidget(
+  survey_graph,
+  file.path(report_directory, "survey-dependencies.html"),
+  selfcontained = TRUE
+)
+```
+
+The graph shows the selected tables and the foreign keys between them.

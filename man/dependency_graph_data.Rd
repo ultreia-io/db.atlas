@@ -4,12 +4,15 @@
 \alias{dependency_graph_data}
 \title{Create dependency graph data}
 \usage{
-dependency_graph_data(model, config = atlas_report_config())
+dependency_graph_data(model, config = atlas_report_config(), schemas = NULL)
 }
 \arguments{
 \item{model}{A \link[=dbschema_model-class]{dbschema_model} object.}
 
 \item{config}{An \link[=atlas_report_config-class]{atlas_report_config} object.}
+
+\item{schemas}{Character vector of schema names. Use \code{NULL} to include all
+schemas in the model.}
 }
 \value{
 A list with \code{nodes} and \code{edges} data tables. Node IDs are fully qualified
@@ -17,8 +20,8 @@ table names. Edges carry the source and target IDs, ordered key columns, and
 direction-specific colors and line styles.
 }
 \description{
-Without a root, the graph includes all tables selected by the configuration
-and the foreign keys between them. With a root, the graph follows dependencies
+Without a root, the graph includes all tables in the selected schemas and the
+foreign keys between them. With a root, the graph follows dependencies
 and reverse usages from that table. Configured leaf tables are included when
 reached and traversal stops at them.
 }

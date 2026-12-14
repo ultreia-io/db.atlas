@@ -1,14 +1,14 @@
 #' Configure an atlas report
 #'
-#' Use the settings to select schemas, choose sections, and customize the HTML
-#' produced by [render_schema_report()] and [dependency_graph()].
+#' Choose report sections and customize the HTML produced by
+#' [render_schema_report()] and [dependency_graph()]. Reports include every
+#' schema in the supplied model.
 #'
 #' @param title Report title.
 #' @param abstract Introductory text.
 #' @param author Optional author.
 #' @param logo Optional logo path.
 #' @param analytics_html An optional HTML fragment or the path to a file containing it.
-#' @param schemas Character vector of schema names. Use `NULL` to include all schemas.
 #' @param schema_groups Named list mapping graph group labels to vectors of schema names.
 #' @param schema_colors Named character vector of graph colors keyed by schema.
 #' @param filename_prefix Filename prefix for generated reports.
@@ -25,6 +25,7 @@
 #' @param template_overrides Named list containing custom `report`, `style`,
 #'   `report_script`, `graph_style`, or `graph_script` paths.
 #' @param schema_graph_links Named character vector mapping schema names to graph URLs.
+#'   Each link gets a subsection and a table-of-contents entry.
 #' @param graph_entry_point Optional `schema.table` or `schema.table.column` identifier
 #'   selecting a root table for graph traversal.
 #' @param graph_standalone_tables Fully qualified table IDs treated as leaves
@@ -37,7 +38,6 @@ atlas_report_config <- function(
     author = NULL,
     logo = NULL,
     analytics_html = NULL,
-    schemas = NULL,
     schema_groups = list(),
     schema_colors = character(),
     filename_prefix = "database_schema",
@@ -60,7 +60,6 @@ atlas_report_config <- function(
   if (!is.character(timestamp_format) || length(timestamp_format) != 1L || is.na(timestamp_format)) {
     stop("`timestamp_format` must be one character value.", call. = FALSE)
   }
-  if (!is.null(schemas)) schemas <- validate_schemas(schemas)
   if (!is.function(link_type) || !is.function(link_url)) stop("Link generators must be functions.", call. = FALSE)
   section_names <- names(sections)
   sections <- stats::setNames(as.logical(sections), section_names)
@@ -69,7 +68,7 @@ atlas_report_config <- function(
   }
   result <- list(
     title = title, abstract = abstract, author = author, logo = logo,
-    analytics_html = analytics_html, schemas = schemas, schema_groups = schema_groups,
+    analytics_html = analytics_html, schema_groups = schema_groups,
     schema_colors = schema_colors, filename_prefix = filename_prefix,
     output_directory = output_directory, link_type = link_type, link_url = link_url,
     domain_labels = domain_labels, timestamp_format = timestamp_format,
@@ -203,7 +202,7 @@ atlas_anchor <- function(...) {
 #' Atlas report configuration
 #'
 #' An S3 list returned by [atlas_report_config()]. It contains the report title,
-#' selected schemas and sections, output settings and optional branding or templates.
+#' selected sections, output settings and optional branding or templates.
 #'
 #' Pass a configuration to [render_schema_report()] or [dependency_graph()].
 #' @name atlas_report_config-class
@@ -253,7 +252,7 @@ escape_html <- function(x) as.character(htmltools::htmlEscape(ifelse(is.na(x), "
 #' Build the report Markdown and collect its table widgets
 #'
 #' @param model Validated schema model.
-#' @param config Report configuration selecting schemas and sections.
+#' @param config Report configuration selecting sections.
 #' @param timestamp Report timestamp supplied by the caller. The outer template
 #'   formats it in the report header.
 #' @return The report body as Markdown with the table widgets in its `widgets`
@@ -261,7 +260,6 @@ escape_html <- function(x) as.character(htmltools::htmlEscape(ifelse(is.na(x), "
 #' @keywords internal
 build_report_body <- function(model, config, timestamp) {
   schemas <- model$schemas
-  if (!is.null(config$schemas)) schemas <- schemas[schema %in% config$schemas]
   # Match each key column to its flags while preserving the key's column order.
   column_names <- function(schema_name, table_name, names) {
     columns <- model$columns[schema == schema_name & table == table_name]
@@ -294,7 +292,10 @@ build_report_body <- function(model, config, timestamp) {
       render_markdown_description(schema$description[[1L]], quote = TRUE)
     )
     if (schema_name %in% names(config$schema_graph_links)) {
-      parts <- c(parts, sprintf("[Dependency graph](%s)", config$schema_graph_links[[schema_name]]))
+      parts <- c(parts,
+        sprintf("### Dependency graph {#graph_%s}", atlas_anchor(schema_name)),
+        sprintf("[Open the dependency graph](%s)", config$schema_graph_links[[schema_name]])
+      )
     }
     tables <- model$tables[schema == schema_name]
     for (row in seq_len(nrow(tables))) {
